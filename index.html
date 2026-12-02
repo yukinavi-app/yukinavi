@@ -467,7 +467,7 @@ ol.gear-list .gear-item::before{counter-increment:gear;content:counter(gear);fon
 .view-photo{position:relative;margin:0 0 16px;height:150px;border-radius:14px;overflow:hidden;background:#9DB4C8;}
 .view-photo img{width:100%;height:100%;object-fit:cover;display:block;}
 .view-photo figcaption{position:absolute;right:10px;bottom:7px;font-size:10.5px;color:rgba(255,255,255,0.9);text-shadow:0 1px 4px rgba(0,0,0,0.5);}
-.empty-photo{display:block;width:min(260px,70%);aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin:0 auto 14px;}
+.empty-photo{display:block;width:min(260px,70%);height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin:0 auto 14px;}
 .empty p{margin:0;}
 
 /* piste colours: green = beginner, red = intermediate, black = advanced (as on Japanese trail signs) */
@@ -559,6 +559,37 @@ ol.gear-list .gear-item::before{counter-increment:gear;content:counter(gear);fon
 .angle-seg button + button{border-left:1px solid var(--border);}
 .angle-seg button.sel{background:var(--navy);color:#fff;}
 .pick-yen{display:inline-block;margin-left:8px;font-size:12.5px;font-weight:700;color:var(--text-muted);}
+
+/* UI/UXエフェクト図鑑の手法で見やすく（2026-12-02） */
+/* ボトムナビゲーション：選択中を示す線がスライドする */
+.bottom-nav-inner{position:relative;}
+.nav-btn{font-size:11.5px;}
+.nav-btn.active::before{display:none;}
+.nav-btn.active .nav-ic{color:var(--accent);}
+.nav-ind{position:absolute;top:0;left:0;width:28px;height:3px;background:var(--accent);border-radius:0 0 3px 3px;transition:transform .3s cubic-bezier(.2,.8,.2,1);pointer-events:none;}
+/* チップ：選んだ答えに✓、押した手応え（ボタンの押下ステート） */
+.pill.sel:not(.lv)::before{content:"✓";margin-right:6px;font-weight:800;}
+.pill,.wizard-submit,.reco-secondary-btn,.wi-opt,.chip,.empty-btn{transition:transform .12s ease-out,background-color .15s,border-color .15s,color .15s;-webkit-tap-highlight-color:transparent;}
+.pill:active,.wizard-submit:not(:disabled):active,.reco-secondary-btn:active,.wi-opt:active,.chip:active,.empty-btn:active{transform:scale(.96);}
+/* ステッパー：診断の進み具合を上に貼り付けて表示 */
+.wiz-progress{position:sticky;top:calc(var(--hdr-h,57px) + env(safe-area-inset-top,0px));z-index:5;background:var(--surface);margin:0 -18px;padding:12px 18px 10px;border-bottom:1px solid var(--border);border-radius:12px 12px 0 0;}
+.wiz-steps{display:flex;gap:4px;}
+.wiz-steps i{flex:1;height:5px;border-radius:3px;background:var(--border);transition:background-color .3s;}
+.wiz-steps i.on{background:var(--accent);}
+.wiz-progress-t{display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-size:12.5px;font-weight:700;color:var(--text-muted);}
+.wiz-progress-t b{color:var(--text);}
+.wiz-progress.done .wiz-progress-t b{color:var(--accent-ink);}
+.q-block.done .q-label::after{content:"✓";color:var(--accent-ink);margin-left:6px;}
+/* エンプティステート：次にやることのボタン */
+.empty-btn{margin-top:14px;min-height:44px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:10px 20px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;}
+/* スタッガー：おすすめ結果を上から順に表示 */
+@keyframes ynUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#wizardResult.reveal > *{animation:ynUp .45s cubic-bezier(.2,.8,.2,1) both;}
+#wizardResult.reveal > *:nth-child(2){animation-delay:.07s}
+#wizardResult.reveal > *:nth-child(3){animation-delay:.14s}
+#wizardResult.reveal > *:nth-child(4){animation-delay:.21s}
+#wizardResult.reveal > *:nth-child(n+5){animation-delay:.28s}
+@media (prefers-reduced-motion:reduce){.nav-ind,.wiz-steps i{transition:none}#wizardResult.reveal > *{animation:none}.pill:active,.wizard-submit:active,.reco-secondary-btn:active,.wi-opt:active,.chip:active,.empty-btn:active{transform:none}}
 </style>
 </head>
 <body>
@@ -602,6 +633,7 @@ ol.gear-list .gear-item::before{counter-increment:gear;content:counter(gear);fon
         <span class="photo-credit" data-t="photoCredit"></span>
       </section>
       <div class="wizard-card" id="wizardQuiz">
+        <div class="wiz-progress" id="wizProgress"><div class="wiz-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="wiz-progress-t" id="wizProgressT" aria-live="polite"></div></div>
         <div class="q-block">
           <div class="q-label" data-t="qFromBlock"></div>
           <div class="pill-row" id="pillBlock"></div>
@@ -685,7 +717,7 @@ ol.gear-list .gear-item::before{counter-increment:gear;content:counter(gear);fon
 </main>
 
 <nav class="bottom-nav">
-  <div class="bottom-nav-inner">
+  <div class="bottom-nav-inner"><span class="nav-ind" id="navInd" aria-hidden="true"></span>
     <button class="nav-btn active" id="navWizard"><span class="nav-ic" id="icWizard"></span><span data-t="tabWizard"></span></button>
     <button class="nav-btn" id="navMap"><span class="nav-ic" id="icMap"></span><span data-t="tabMap"></span></button>
     <button class="nav-btn" id="navNearby"><span class="nav-ic" id="icNearby"></span><span data-t="tabNearby"></span></button>
@@ -1983,7 +2015,26 @@ function updateSubmitState(){
   document.getElementById("wizardSubmit").disabled = left > 0;
   const hint = document.getElementById("submitHint");
   if(hint) hint.textContent = left > 0 ? t("submitHint")(left) : "";
+  // 進み具合（ステッパー）と、答えた質問の✓
+  const done = 5 - left, ja = state.lang==="ja";
+  document.querySelectorAll("#wizProgress .wiz-steps i").forEach((el,i)=>el.classList.toggle("on", i<done));
+  document.getElementById("wizProgress").classList.toggle("done", left===0);
+  document.getElementById("wizProgressT").innerHTML = left>0
+    ? (ja ? `<span>${done} / 5 問 回答</span><b>あと${left}問</b>` : `<span>${done} of 5 answered</span><b>${left} to go</b>`)
+    : (ja ? `<span>5 / 5 問 回答</span><b>下のボタンでおすすめを見られます</b>` : `<span>5 of 5 answered</span><b>Tap the button below</b>`);
+  [["pillBlock",wiz.prefIdx],["pillPref",wiz.prefIdx],["pillTrip",wiz.trip],["pillLevel",wiz.level],["pillBudget",wiz.budget],["pillTransport",wiz.transport]].forEach(([id,v])=>{
+    document.getElementById(id)?.closest(".q-block")?.classList.toggle("done", v!==null);
+  });
 }
+// 診断の進み具合を、上のヘッダーのすぐ下に貼り付けるための高さ
+function syncHeaderH(){ const h=document.querySelector("header"); if(h) document.documentElement.style.setProperty("--hdr-h", h.offsetHeight+"px"); }
+// ボトムナビの線を、選択中のタブの下へ動かす
+function moveNavInd(){
+  const a=document.querySelector(".nav-btn.active"), ind=document.getElementById("navInd");
+  if(a && ind) ind.style.transform=`translateX(${a.offsetLeft + a.offsetWidth/2 - 14}px)`;
+}
+window.addEventListener("resize", ()=>{ syncHeaderH(); moveNavInd(); });
+window.addEventListener("load", ()=>{ syncHeaderH(); moveNavInd(); updateSubmitState(); });
 
 // 詳細データ（RESORTS）と簡易リスト（ALL_RESORTS）の重複を除いた件数。
 // 地図と同じ基準（1.5km以内は同一）＋座標のない簡易データは名前で照合する
@@ -2156,7 +2207,7 @@ function renderGrid(){
   if(list.length===0){
     grid.innerHTML="";
     empty.hidden=false;
-    empty.innerHTML = `<img class="empty-photo" src="photos/sunrise-snow.webp" alt="" width="1050" height="1400" loading="lazy"><p>${state.favOnly && FAVS.size===0 ? t("favEmpty") : t("emptyState")}</p>`;
+    empty.innerHTML = `<img class="empty-photo" src="photos/sunrise-snow.webp" alt="" width="1050" height="1400" loading="lazy"><p>${state.favOnly && FAVS.size===0 ? t("favEmpty") : t("emptyState")}</p><button type="button" class="empty-btn" id="emptyReset">${state.lang==="ja" ? "条件をリセットして全部見る" : "Clear filters and show all"}</button>`;
     return;
   }
   empty.hidden = true;
@@ -2981,6 +3032,7 @@ function renderRecommendation(){
     : onlineTicket;
   const box = document.getElementById("wizardResult");
   box.hidden = false;
+  box.classList.remove("reveal"); void box.offsetWidth; box.classList.add("reveal");
   box.innerHTML = `
     <div class="reco-card">
       <article class="ticket lv-${terrIdx()}" aria-labelledby="tkName">
@@ -3091,10 +3143,12 @@ function setView(view){
   if(view==="map") showMap();
   if(view==="deals") renderDeals();
   if(view==="gear") renderGearTab();
+  moveNavInd(); syncHeaderH();
 }
 
 function render(){
   applyStaticText();
+  updateSubmitState();
   if(state.view==="nearby") renderGrid();
   if(state.view==="map"){ renderMapChips(); renderMapLayer(); }
   if(state.view==="deals") renderDeals();
@@ -3110,6 +3164,14 @@ document.getElementById("btnJa").addEventListener("click", ()=>{state.lang="ja";
 document.getElementById("btnEn").addEventListener("click", ()=>{state.lang="en"; render();});
 VIEWS.forEach(([v,nav])=>document.getElementById(nav).addEventListener("click", ()=>setView(v)));
 document.getElementById("wizardSubmit").addEventListener("click", async ()=>{ await resortsReady; renderRecommendation(); });
+document.getElementById("emptyState").addEventListener("click", (e)=>{
+  if(!e.target.closest("#emptyReset")) return;
+  Object.assign(state, {query:"", region:"all", studentOnly:false, englishOnly:false, favOnly:false});
+  document.getElementById("searchInput").value = "";
+  document.getElementById("regionSelect").value = "all";
+  ["chipStudent","chipEnglish","chipFav"].forEach(id=>document.getElementById(id).classList.remove("on"));
+  renderGrid();
+});
 document.getElementById("searchInput").addEventListener("input", (e)=>{state.query=e.target.value; renderGrid();});
 document.getElementById("regionSelect").addEventListener("change", (e)=>{state.region=e.target.value; renderGrid();});
 document.getElementById("sortSelect").addEventListener("change", (e)=>{state.sort=e.target.value; renderGrid();});
