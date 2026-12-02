@@ -632,6 +632,11 @@ ol.gear-list .gear-item::before{counter-increment:gear;content:counter(gear);fon
 .plan-start{margin:0 0 14px;padding:14px;border:2px solid var(--accent);border-radius:12px;background:var(--accent-soft);}
 .plan-start-btn{width:100%;min-height:50px;border:none;background:var(--accent);color:#fff;border-radius:10px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;}
 .plan-start p{margin:8px 0 0;font-size:12.5px;color:var(--accent-ink);text-align:center;}
+
+/* 種類ごとの「その他の商品をショップで探す」（2026-12-03） */
+.pt-more-row td{padding:6px 0 4px;background:transparent;}
+.pt-more{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--text-muted);}
+.pick .pt-more{clear:both;margin-top:10px;}
 </style>
 </head>
 <body>
@@ -2658,6 +2663,14 @@ function renderGearTab(){
   const splitName = n => { const m = n.match(/^(.+?)（[^）]*）\s*(.+)$/); return m ? [m[1], m[2]] : ["", n]; };
   const buyBtns = g => `${g.az ? `<a class="cta-btn" href="${amazonSearch(g.az)}" target="_blank" rel="noopener sponsored">${ja?"Amazonで見る":"View on Amazon"}</a>` : ""}${g.rakuten ? `<a class="cta-btn ${g.az?"sec":""}" href="${g.rakuten.includes("rakuten.co.jp/") && !g.rakuten.includes("afl.rakuten") ? rakutenAff(g.rakuten) : g.rakuten}" target="_blank" rel="noopener sponsored">${ja?"楽天で見る":"View on Rakuten"}</a>` : ""}`;
   const open = gearState.open;
+  // 基本装備〜中級は、種類ごとに「その他の商品をショップで探す」（Amazon・楽天のアフィリエイト検索）を付ける
+  const showMore = lv==="base" || lv<=1;
+  const normK = x => x.replace(/[（(].*$/,"").replace(/^(スキー|スノーボード|スノボ)/,"").replace(/^調光/,"");
+  const moreQ = r => { const it = plan.items.find(it=>{ const a=normK(r.ja), b=normK(it.ja); return a && b && (a.includes(b)||b.includes(a)); });
+    const q = it ? it.q : null;
+    if(q) return gearState.sport==="board" ? q.replace(/スキー ?/,"スノーボード ").trim() : q;
+    return (/^(スキー|スノーボード|スノボ)/.test(r.ja) ? r.ja : `${gearState.sport==="board"?"スノーボード":"スキー"} ${r.ja}`); };
+  const moreLinks = r => showMore ? `<div class="pt-more"><span>${ja?"その他の商品をショップで探す":"Browse more in shops"}</span><span class="buy-seg"><a href="${amazonSearch(moreQ(r))}" target="_blank" rel="noopener sponsored">Amazon</a><a href="${rakutenSearch(moreQ(r))}" target="_blank" rel="noopener sponsored">${ja?"楽天":"Rakuten"}</a></span></div>` : "";
   const colHead = ([k,j,e]) => ja ? ({price:"値段", perf:"性能", brand:"見た目", mine:"開発者愛用"}[k]||j) : ({price:"Price", perf:"Performance", brand:"Looks", mine:"What I use"}[k]||e);
   const tableHtml = rows.length ? `
     <table class="pick-table">
@@ -2681,7 +2694,7 @@ function renderGearTab(){
             <div class="pick-name">${ja?og.ja:og.en}</div></div>
             ${(ja?og.whyJa:og.whyEn) ? `<p class="pick-why">${ja?og.whyJa:og.whyEn}</p>` : ""}
             <div class="pick-btns">${buyBtns(og)}</div></td></tr>` : "";
-        return `<tr class="pt-kind"><th scope="rowgroup" colspan="${cols.length}">${ja?r.ja:r.en}</th></tr><tr>${cells}</tr>${detail}`;
+        return `<tr class="pt-kind"><th scope="rowgroup" colspan="${cols.length}">${ja?r.ja:r.en}</th></tr><tr>${cells}</tr>${detail}${showMore ? `<tr class="pt-more-row"><td colspan="${cols.length}">${moreLinks(r)}</td></tr>` : ""}`;
       }).join("")}</tbody>
     </table>
     <p class="pt-hint">${ja?"マスをタップすると、おすすめの理由と購入ボタンが出ます。":"Tap a cell to see why and where to buy."}</p>` : "";
@@ -2695,6 +2708,7 @@ function renderGearTab(){
         <div class="pick-name">${ja?g.ja:g.en}${g.yen ? `<span class="pick-yen">${ja?`約${g.yen.toLocaleString()}円`:`about ¥${g.yen.toLocaleString()}`}</span>` : ""}</div>
         ${(ja?g.whyJa:g.whyEn) ? `<p class="pick-why">${ja?g.whyJa:g.whyEn}</p>` : ""}
         <div class="pick-btns">${buyBtns(g)}</div>
+        ${moreLinks(r)}
       </li>`; }).join("")}</ul>`;
   })() : "";
   setTimeout(()=>document.querySelectorAll("#gearContent .pt-cell").forEach(b=>b.addEventListener("click", ()=>{
