@@ -590,6 +590,48 @@ ol.gear-list .gear-item::before{counter-increment:gear;content:counter(gear);fon
 #wizardResult.reveal > *:nth-child(4){animation-delay:.21s}
 #wizardResult.reveal > *:nth-child(n+5){animation-delay:.28s}
 @media (prefers-reduced-motion:reduce){.nav-ind,.wiz-steps i{transition:none}#wizardResult.reveal > *{animation:none}.pill:active,.wizard-submit:active,.reco-secondary-btn:active,.wi-opt:active,.chip:active,.empty-btn:active{transform:none}}
+
+/* 準備ロードマップ（2026-12-02）：行き先→行き方→宿→リフト券→道具→持ち物を1つずつ案内 */
+#planCard{scroll-margin-top:calc(var(--hdr-h,57px) + env(safe-area-inset-top,0px) + 8px);}
+.plan{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:12px;padding:16px 16px 6px;margin:4px 0 18px;}
+.plan-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;}
+.plan-eyebrow{font-size:12.5px;font-weight:800;color:var(--accent-ink);}
+.plan-head h2{font-size:21px;margin:2px 0 2px;line-height:1.3;}
+.plan-date{font-size:13.5px;color:var(--text-muted);}
+.plan-date b{color:var(--text);}
+.plan-quit{flex:0 0 auto;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-height:36px;}
+.plan .wiz-steps{margin-top:14px;}
+.plan-count{display:flex;justify-content:space-between;gap:8px;margin:7px 0 6px;font-size:12.5px;font-weight:700;color:var(--text-muted);}
+.plan-count b{color:var(--text);}
+.plan-steps{list-style:none;margin:0;padding:0;}
+.plan-step{border-top:1px solid var(--border);}
+.plan-sh{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 0;border:none;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;}
+.plan-n{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--text-muted);}
+.plan-step.cur .plan-n{border-color:var(--accent);color:var(--accent-ink);}
+.plan-step.done .plan-n{background:var(--accent);border-color:var(--accent);color:#fff;}
+.plan-st{flex:1;min-width:0;}
+.plan-st b{display:block;font-size:15px;}
+.plan-st span{display:block;font-size:12.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.plan-chev{flex:0 0 auto;color:var(--text-muted);transition:transform .2s;}
+.plan-step.open .plan-chev{transform:rotate(180deg);}
+.plan-body{padding:0 0 16px 40px;font-size:14px;line-height:1.7;}
+.plan-body p{margin:0 0 10px;}
+.plan-note{background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 10px;}
+.plan-seg{display:flex;gap:6px;margin:0 0 12px;}
+.plan-seg button{flex:1;min-height:44px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+.plan-seg button.sel{background:var(--navy);border-color:var(--navy);color:#fff;}
+.plan-seg button.sel::before{content:"✓ ";}
+.plan-date-in{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:16px;margin:0 0 10px;}
+.plan-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;}
+.plan-done{width:100%;min-height:46px;border:none;background:var(--accent);color:#fff;border-radius:10px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;}
+.plan-step.done .plan-done{background:var(--surface);color:var(--text-muted);border:1px solid var(--border);font-size:13.5px;}
+.plan-checks{list-style:none;margin:0 0 12px;padding:0;}
+.plan-checks label{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--border);cursor:pointer;}
+.plan-checks input{width:22px;height:22px;accent-color:var(--accent);flex:0 0 auto;}
+.plan-checks input:checked + span{color:var(--text-muted);text-decoration:line-through;}
+.plan-start{margin:0 0 14px;padding:14px;border:2px solid var(--accent);border-radius:12px;background:var(--accent-soft);}
+.plan-start-btn{width:100%;min-height:50px;border:none;background:var(--accent);color:#fff;border-radius:10px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;}
+.plan-start p{margin:8px 0 0;font-size:12.5px;color:var(--accent-ink);text-align:center;}
 </style>
 </head>
 <body>
@@ -623,6 +665,7 @@ ol.gear-list .gear-item::before{counter-increment:gear;content:counter(gear);fon
   <div class="wrap">
 
     <div id="wizardView">
+      <div id="planCard" hidden></div>
       <section class="photo-hero" aria-labelledby="heroTitle">
         <img class="photo-hero-img" src="photos/sea-of-clouds.webp" alt="" width="1050" height="1400" fetchpriority="high" decoding="async">
         <div class="hero-content">
@@ -772,6 +815,7 @@ async function loadResorts(){
 /* Inline SVG icon set — kept self-contained (no external image fetch) so rendering is identical on every OS,
    unlike native emoji which render differently per platform. */
 const ICONS = {
+  chevron:`<path d="M6 9l6 6 6-6"/>`,
   sparkle:'<path d="M12 2l1.6 5.6L19 9l-5.4 1.4L12 16l-1.6-5.6L5 9l5.4-1.4z"/>',
   pin:'<path d="M12 21s7-7.5 7-12a7 7 0 1 0-14 0c0 4.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.4"/>',
   sun:'<circle cx="12" cy="12" r="4.3"/><path d="M12 2.5v3M12 18.5v3M4.4 4.4l2.1 2.1M17.5 17.5l2.1 2.1M2.5 12h3M18.5 12h3M4.4 19.6l2.1-2.1M17.5 6.5l2.1-2.1"/>',
@@ -1787,23 +1831,28 @@ function toggleFav(id){
 
 // アプリ版だけ：お気に入りのスキー場のオープン日の朝8時に、端末の中で通知を出す（サーバーには何も送らない）
 function notifId(rid){ let h = 0; for(const c of rid) h = (h*31 + c.charCodeAt(0)) | 0; return Math.abs(h) % 2000000000; }
-async function scheduleOpeningAlerts(justAdded){
+async function scheduleOpeningAlerts(justAdded, askPlan){
   const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
   if(!LN) return;
   try{
     const today = todayIso();
     const targets = RESORTS.filter(r=>FAVS.has(r.id) && r.openDate && r.openDate > today);
-    const asking = justAdded && targets.some(r=>r.id===justAdded);
+    const pr = (typeof PLAN!=="undefined" && PLAN && PLAN.date) ? RESORTS.find(x=>x.id===PLAN.rid) : null;
+    let planAt = null;
+    if(pr){ const [y,m,d] = PLAN.date.split("-").map(Number); planAt = new Date(y, m-1, d-1, 19, 0); if(planAt <= new Date()) planAt = null; }
+    const asking = (justAdded && targets.some(r=>r.id===justAdded)) || (askPlan && planAt);
     let perm = await LN.checkPermissions();
     if(perm.display !== "granted" && asking) perm = await LN.requestPermissions();
     if(perm.display !== "granted") return;
     const pending = await LN.getPending();
     if(pending.notifications.length) await LN.cancel({notifications: pending.notifications.map(n=>({id:n.id}))});
-    if(targets.length) await LN.schedule({notifications: targets.map(r=>{
+    const list = targets.map(r=>{
       const [y,m,d] = r.openDate.split("-").map(Number);
       const name = state.lang==="ja" ? r.nameJa : r.nameEn;
       return {id:notifId(r.id), title:t("openAlertTitle")(name), body:t("openAlertBody"), schedule:{at:new Date(y, m-1, d, 8, 0)}, extra:{rid:r.id}};
-    })});
+    });
+    if(planAt) list.push({id:2000000001, title:state.lang==="ja" ? `明日は${pr.nameJa}` : `Tomorrow: ${pr.nameEn}`, body:state.lang==="ja" ? "持ち物チェックをして、早めに寝ましょう。" : "Check your bag and get some sleep.", schedule:{at:planAt}, extra:{plan:1}});
+    if(list.length) await LN.schedule({notifications:list});
     if(asking) showToast(t("openAlertSet"));
   }catch(e){ console.warn("notification schedule failed", e); }
 }
@@ -2721,6 +2770,7 @@ function openDetail(id){
     `}
     <div class="section-label">${t("englishLabel")}</div>
     <p style="margin-top:0;margin-bottom:20px;font-size:13.5px;color:var(--text-muted);">${englishText}</p>
+    <div class="plan-start"><button type="button" class="plan-start-btn" id="detailPlanBtn">${PLAN && PLAN.rid===r.id ? L("準備ロードマップを見る","Open my trip plan") : L("ここに行く：準備を始める","Go here: plan my trip")}</button><p>${L("行き方・リフト券・道具・持ち物を、順番に案内します","We'll walk you through travel, tickets, gear and packing")}</p></div>
     <div class="section-label">${t("prepTitle")}</div>
     <div class="ad-note">${t("adDisclosure")}</div>
     <ol class="prep">
@@ -2784,6 +2834,7 @@ function openDetail(id){
   document.getElementById("overlay").hidden = false;
   document.getElementById("closeBtn").addEventListener("click", closeDetail);
   document.getElementById("prepDeals")?.addEventListener("click", ()=>openDealsFor(r));
+  document.getElementById("detailPlanBtn").addEventListener("click", ()=>{ if(PLAN && PLAN.rid===r.id){ closeDetail(); setView("wizard"); renderPlan(); document.getElementById("planCard").scrollIntoView({behavior:"smooth"}); } else startPlan(r.id); });
   // 画面の下に「宿・リフト券・レンタル」をいつも出す（準備ステップまでスクロールしなくても予約できる）
   const barItems = [
     {ic:"bed", label:t("barStay"), href:stayUrl(r), rel:"noopener sponsored"},
@@ -3049,6 +3100,7 @@ function renderRecommendation(){
         </div>
       </article>
       ${recoMatches(r, fromKm)}
+      <div class="plan-start"><button type="button" class="plan-start-btn" id="planStartBtn">${L("この行き先で準備を始める","Plan my trip here")}</button><p>${L("行き方・リフト券・道具・持ち物を、順番に案内します","We'll walk you through travel, tickets, gear and packing")}</p></div>
       ${BUDGET_LIMITS[wiz.budget]!=null && r.liftAdult!=null && r.liftAdult > BUDGET_LIMITS[wiz.budget] ? `<div class="reco-approx-note">${t("overBudgetNote")(r.liftAdult)}</div>` : ""}
       ${wiz.transport===1 && transitOk(r)==="taxi" ? `<div class="reco-approx-note">${t("transitTaxiNote")}</div>` : ""}
       ${wiz.transport===1 && transitOk(r)!==true && transitOk(r)!=="taxi" ? `<div class="reco-approx-note">${t("transitUnknownNote")}</div>` : ""}
@@ -3074,6 +3126,7 @@ function renderRecommendation(){
   document.getElementById("shareRecoBtn").addEventListener("click", e=>shareResort(r, e.currentTarget));
   bindA2hs();
   document.getElementById("anotherBtn").addEventListener("click", renderRecommendation);
+  document.getElementById("planStartBtn").addEventListener("click", ()=>startPlan(r.id));
   document.getElementById("seeDetailBtn").addEventListener("click", ()=>openDetail(r.id));
   document.getElementById("startOverBtn").addEventListener("click", resetWizard);
   bindWhatIf();
@@ -3120,6 +3173,138 @@ function bindA2hs(){
   });
 }
 
+
+// ===== 準備ロードマップ =====
+// 行き先が決まったら、行き方→宿→リフト券→道具→持ち物を1つずつ案内する。端末の中（localStorage）だけに保存する
+const PLAN_KEY = "yukinavi_plan";
+let PLAN = null, planOpen = null;
+try{ PLAN = JSON.parse(localStorage.getItem(PLAN_KEY) || "null"); }catch(e){ PLAN = null; }
+function savePlan(){ try{ PLAN ? localStorage.setItem(PLAN_KEY, JSON.stringify(PLAN)) : localStorage.removeItem(PLAN_KEY); }catch(e){} }
+function L(ja, en){ return state.lang==="ja" ? ja : en; }
+function planResort(){ return PLAN ? RESORTS.find(x=>x.id===PLAN.rid) : null; }
+function startPlan(rid){
+  const was = PLAN && PLAN.rid;
+  PLAN = {rid, date:null, trip:wiz.trip ?? 0, transport:wiz.transport===1 ? 1 : 0, gear:"rent", done:{}, checks:{}};
+  planOpen = null; savePlan();
+  closeDetail(); setView("wizard"); renderPlan();
+  const r = planResort();
+  showToast(L(`「${r.nameJa}」の準備を始めます`, `Trip prep started: ${r.nameEn}`));
+  document.getElementById("planCard").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function planPackItems(r){
+  const base = L(["リフト券・予約の確認画面","ウェア（上下）","グローブ","ゴーグル","ネックウォーマー","ヘルメットか帽子","スキー・スノボ用の靴下","日焼け止め・リップ","着替えとタオル（温泉用）","現金とカード","スマホの充電器"],
+                 ["Lift ticket / booking confirmation","Ski jacket and pants","Gloves","Goggles","Neck warmer","Helmet or beanie","Ski / snowboard socks","Sunscreen & lip balm","Change of clothes and a towel (for onsen)","Cash and a card","Phone charger"]);
+  packingList(r).forEach(x=>{ if(!base.some(b=>b.includes(x))) base.push(x); });
+  return base;
+}
+function planSteps(r){
+  const D = PLAN.done, items = planPackItems(r);
+  return [
+    {k:"place", t:L("行き先と日にち","Where and when"), ok:!!PLAN.date},
+    {k:"move", t:L("行き方","Getting there"), ok:!!D.move},
+    {k:"stay", t:L("泊まるところ","Where to stay"), ok:PLAN.trip===0 || !!D.stay},
+    {k:"ticket", t:L("リフト券","Lift ticket"), ok:!!D.ticket},
+    {k:"gear", t:L("道具をそろえる","Get your gear"), ok:!!D.gear},
+    {k:"pack", t:L("前日の持ち物チェック","Night-before checklist"), ok:items.every(x=>PLAN.checks[x])},
+  ];
+}
+function fmtPlanDate(iso){
+  const [y,m,d] = iso.split("-").map(Number), dt = new Date(y,m-1,d);
+  const wd = L("日月火水木金土","SMTWTFS".split("").join(""))[dt.getDay()];
+  const days = Math.round((dt - new Date(todayIso().replace(/-/g,"/"))) / 864e5);
+  const when = state.lang==="ja" ? `${m}月${d}日（${wd}）` : dt.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+  const left = days>0 ? L(`あと${days}日`,`in ${days} day${days>1?"s":""}`) : days===0 ? L("今日","today") : L("過ぎました","passed");
+  return {when, left, days};
+}
+function renderPlan(){
+  const box = document.getElementById("planCard");
+  if(!box) return;
+  const r = planResort();
+  if(!PLAN || !r){ box.hidden = true; box.innerHTML = ""; return; }
+  const name = L(r.nameJa, r.nameEn), steps = planSteps(r);
+  const doneN = steps.filter(x=>x.ok).length, cur = steps.findIndex(x=>!x.ok);
+  const openIdx = planOpen ?? cur;
+  const dt = PLAN.date ? fmtPlanDate(PLAN.date) : null;
+  const placeQuery = encodeURIComponent(name);
+  const seg = (key, opts)=>`<div class="plan-seg">${opts.map(([v,l])=>`<button type="button" data-seg="${key}" data-v="${v}" class="${PLAN[key]===v?"sel":""}">${l}</button>`).join("")}</div>`;
+  const doneBtn = (k, label)=>`<button type="button" class="plan-done" data-done="${k}">${PLAN.done[k] ? L("やり直す","Undo") : label}</button>`;
+  const link = (href, label, sec, spon)=>`<a class="cta-btn ${sec?"sec":""}" href="${href}" target="_blank" rel="noopener${spon?" sponsored":""}">${label}</a>`;
+  const transitTxt = r.transit && r.transit.station ? escapeHtml(r.transit.station + ((L(r.transit.howJa, r.transit.howEn||r.transit.howJa)) ? " → " + L(r.transit.howJa, r.transit.howEn||r.transit.howJa) : "")) : "";
+  const body = {
+    place: `<p>${L("行き先","Resort")}：<b>${name}</b>（${L(r.prefJa,r.prefEn)}）</p>
+      <label for="planDate" style="font-weight:700;font-size:13.5px">${L("行く日","Date")}</label>
+      <input class="plan-date-in" id="planDate" type="date" min="${todayIso()}" value="${PLAN.date||""}">
+      ${PLAN.date && r.openDate && PLAN.date < r.openDate ? `<div class="plan-note">${L(`この日はまだオープン前の予定です（オープン予定 ${Number(r.openDate.slice(5,7))}月${Number(r.openDate.slice(8))}日）。日にちを変えるか、行き先を選び直してください。`,`The resort is not scheduled to open yet on this date (opening ${r.openDate}). Pick another date or resort.`)}</div>` : ""}
+      ${IS_NATIVE && PLAN.date ? `<p style="font-size:13px;color:var(--text-muted)">${L("前の日の夜7時に、持ち物チェックのお知らせが届きます。","We'll remind you to check your bag at 7pm the night before.")}</p>` : ""}
+      <div class="plan-links"><button type="button" class="cta-btn sec" data-act="detail">${L("スキー場の詳しい情報","Resort details")}</button><button type="button" class="cta-btn sec" data-act="change">${L("行き先を選び直す","Choose another resort")}</button></div>`,
+    move: `${seg("transport", [[0,L("車で","By car")],[1,L("電車・バスで","Train / bus")]])}
+      ${PLAN.transport===0
+        ? `<div class="plan-note">${L("雪道は、スタッドレスタイヤかチェーンがないと走れません。ふだんの車がノーマルタイヤなら、スタッドレス付きのレンタカーが安心です。","Snowy roads require winter tires or chains. If your car has regular tires, rent one with winter tires.")}</div>
+           <div class="plan-links">${link(`https://www.google.com/maps/dir/?api=1&destination=${placeQuery}&travelmode=driving`, t("prepByCar"))}${link(rakutenAff("https://travel.rakuten.co.jp/cars/"), t("prepCar"), true, true)}</div>`
+        : `${transitTxt ? `<p>${transitTxt}</p>` : ""}${transitOk(r)===false ? `<div class="plan-note">${t("prepCarOnly")}</div>` : ""}
+           <div class="plan-links">${link(`https://www.google.com/maps/dir/?api=1&destination=${placeQuery}&travelmode=transit`, t("prepByTrain"))}${link(busUrl(r), t("prepBus"), true, true)}</div>`}
+      ${doneBtn("move", L("行き方を決めた","Done: I know how I'm going"))}`,
+    stay: `${seg("trip", [[0,L("日帰り","Day trip")],[1,L("泊まり","Overnight")]])}
+      ${PLAN.trip===0 ? `<p>${L("日帰りなので、宿の予約はいりません。","It's a day trip, so no booking needed.")}</p>`
+        : `<p>${t("lodgingDesc")}</p><div class="plan-links">${link(stayUrl(r), t("lodgingBtn"), false, true)}</div>${doneBtn("stay", L("宿を予約した","Done: I booked a place"))}`}`,
+    ticket: `<p>${r.liftAdult!=null ? `${t("adultDayLabel")} <b>${yen(r.liftAdult)}</b>` : t("priceUnknown")}</p>
+      ${dealsForResort(r).length ? `<div class="plan-note">${L(`このスキー場で使えるお得情報が${dealsForResort(r).length}件あります。`,`${dealsForResort(r).length} deal(s) for this resort.`)}</div>` : ""}
+      <div class="plan-links">${r.ticket && r.ticket.onlineUrl ? link(safeUrl(r.ticket.onlineUrl), t("prepBuyOnline")) : r.officialUrl ? link(safeUrl(r.officialUrl), t("prepTicketOfficial")) : ""}${dealsForResort(r).length ? `<button type="button" class="cta-btn sec" data-act="deals">${L("お得情報を見る","See deals")}</button>` : ""}</div>
+      <p style="font-size:13px;color:var(--text-muted)">${L("ネットで買わなくても、当日スキー場の窓口で買えます。","You can also buy it at the resort on the day.")}</p>
+      ${doneBtn("ticket", L("リフト券はOK","Done: ticket sorted"))}`,
+    gear: `${seg("gear", [["rent",L("レンタルする","Rent")],["own",L("自分のを使う","Bring my own")]])}
+      ${PLAN.gear==="rent"
+        ? `<p>${t("prepRentalLine")(r.rental ? r.rental.available : null, r.school ? r.school.available : null, r.school ? r.school.english : null)}</p>
+           <div class="plan-note">${L("インナー・靴下・手袋・ゴーグル・ネックウォーマーは、レンタルにないことが多いので自分で用意します。","Base layers, socks, gloves, goggles and a neck warmer usually aren't for rent, so bring your own.")}</div>
+           <div class="plan-links">${r.rental && r.rental.reserveUrl ? link(safeUrl(r.rental.reserveUrl), t("prepRentalBtn")) : ""}<button type="button" class="cta-btn sec" data-act="gearBase">${L("自分で用意するものを見る","See what to bring")}</button></div>`
+        : `<div class="plan-links"><button type="button" class="cta-btn" data-act="gear">${L("レベルに合う道具を見る","Gear for your level")}</button></div>`}
+      ${doneBtn("gear", L("道具はそろった","Done: gear ready"))}`,
+    pack: `<ul class="plan-checks">${planPackItems(r).map(x=>`<li><label><input type="checkbox" data-check="${escapeHtml(x)}" ${PLAN.checks[x]?"checked":""}><span>${escapeHtml(x)}</span></label></li>`).join("")}</ul>`,
+  };
+  const sum = {
+    place: dt ? `${dt.when}・${dt.left}` : L("日にちを決めましょう","Pick a date"),
+    move: PLAN.transport===0 ? L("車で行く","By car") : L("電車・バスで行く","By train / bus"),
+    stay: PLAN.trip===0 ? L("日帰りなので不要","Day trip — not needed") : (PLAN.done.stay ? L("予約済み","Booked") : L("宿を予約する","Book a place")),
+    ticket: r.liftAdult!=null ? `${t("adultDayLabel")} ${yen(r.liftAdult)}` : "",
+    gear: PLAN.gear==="rent" ? L("レンタルする","Renting") : L("自分のを使う","Own gear"),
+    pack: `${planPackItems(r).filter(x=>PLAN.checks[x]).length} / ${planPackItems(r).length}`,
+  };
+  box.hidden = false;
+  box.innerHTML = `<section class="plan" aria-labelledby="planName">
+    <div class="plan-head"><div><div class="plan-eyebrow">${L("準備ロードマップ","Your trip plan")}</div><h2 id="planName">${name}</h2>
+      <div class="plan-date">${dt ? `<b>${dt.when}</b>　${dt.left}` : L("日にちはまだ決まっていません","No date yet")}</div></div>
+      <button type="button" class="plan-quit" data-act="quit">${L("やめる","End")}</button></div>
+    <div class="wiz-steps" aria-hidden="true">${steps.map(x=>`<i class="${x.ok?"on":""}"></i>`).join("")}</div>
+    <div class="plan-count"><span>${L(`${doneN} / ${steps.length} 完了`,`${doneN} of ${steps.length} done`)}</span><b>${cur<0 ? L("準備はすべて完了です。いってらっしゃい！","All set. Have a great trip!") : L(`次は「${steps[cur].t}」`,`Next: ${steps[cur].t}`)}</b></div>
+    <ol class="plan-steps">${steps.map((x,i)=>`<li class="plan-step ${x.ok?"done":""} ${i===cur?"cur":""} ${i===openIdx?"open":""}">
+      <button type="button" class="plan-sh" data-open="${i}" aria-expanded="${i===openIdx}"><span class="plan-n">${x.ok?"✓":i+1}</span><span class="plan-st"><b>${x.t}</b><span>${sum[x.k]}</span></span><span class="plan-chev">${icon("chevron",16)}</span></button>
+      ${i===openIdx ? `<div class="plan-body">${body[x.k]}</div>` : ""}</li>`).join("")}</ol>
+  </section>`;
+}
+function bindPlan(){
+  const box = document.getElementById("planCard");
+  box.addEventListener("click", e=>{
+    const b = e.target.closest("button"); if(!b || !PLAN) return;
+    if(b.dataset.open!=null){ const i=Number(b.dataset.open); const cur=planSteps(planResort()).findIndex(x=>!x.ok); planOpen = ((planOpen ?? cur)===i) ? -1 : i; renderPlan(); return; }
+    if(b.dataset.seg){ PLAN[b.dataset.seg] = isNaN(Number(b.dataset.v)) ? b.dataset.v : Number(b.dataset.v); savePlan(); renderPlan(); return; }
+    if(b.dataset.done){ PLAN.done[b.dataset.done] = !PLAN.done[b.dataset.done]; planOpen = null; savePlan(); renderPlan(); return; }
+    const a = b.dataset.act, r = planResort();
+    if(a==="detail") openDetail(r.id);
+    if(a==="deals") openDealsFor(r);
+    if(a==="gear" || a==="gearBase"){ gearState.level = a==="gearBase" ? "base" : (wiz.level==null ? 0 : terrIdx()); setView("gear"); }
+    if(a==="change" || a==="quit"){
+      if(a==="quit" && !confirm(L("準備ロードマップをやめますか？チェックした内容は消えます。","End this trip plan? Your checks will be cleared."))) return;
+      PLAN = null; planOpen = null; savePlan(); renderPlan(); if(IS_NATIVE) scheduleOpeningAlerts(null);
+      if(a==="change"){ resetWizard(); document.getElementById("wizardQuiz").scrollIntoView({behavior:"smooth"}); }
+    }
+  });
+  box.addEventListener("change", e=>{
+    if(!PLAN) return;
+    if(e.target.id==="planDate"){ PLAN.date = e.target.value || null; planOpen = null; savePlan(); renderPlan(); if(IS_NATIVE) scheduleOpeningAlerts(null, true); }
+    if(e.target.dataset.check){ PLAN.checks[e.target.dataset.check] = e.target.checked; savePlan(); planOpen = 5; renderPlan(); }
+  });
+}
+
 function resetWizard(){
   wiz.block=null; wiz.prefIdx=null; wiz.trip=null; wiz.level=null; wiz.budget=null; wiz.transport=null; wiz.must=new Set(); wiz.lastId=null; wiz.shown=[];
   document.getElementById("wizardResult").hidden = true;
@@ -3149,6 +3334,7 @@ function setView(view){
 function render(){
   applyStaticText();
   updateSubmitState();
+  renderPlan();
   if(state.view==="nearby") renderGrid();
   if(state.view==="map"){ renderMapChips(); renderMapLayer(); }
   if(state.view==="deals") renderDeals();
@@ -3164,6 +3350,7 @@ document.getElementById("btnJa").addEventListener("click", ()=>{state.lang="ja";
 document.getElementById("btnEn").addEventListener("click", ()=>{state.lang="en"; render();});
 VIEWS.forEach(([v,nav])=>document.getElementById(nav).addEventListener("click", ()=>setView(v)));
 document.getElementById("wizardSubmit").addEventListener("click", async ()=>{ await resortsReady; renderRecommendation(); });
+bindPlan();
 document.getElementById("emptyState").addEventListener("click", (e)=>{
   if(!e.target.closest("#emptyReset")) return;
   Object.assign(state, {query:"", region:"all", studentOnly:false, englishOnly:false, favOnly:false});
