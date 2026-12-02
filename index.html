@@ -2784,7 +2784,7 @@ function openDetail(id){
     `}
     <div class="section-label">${t("englishLabel")}</div>
     <p style="margin-top:0;margin-bottom:20px;font-size:13.5px;color:var(--text-muted);">${englishText}</p>
-    <div class="plan-start"><button type="button" class="plan-start-btn" id="detailPlanBtn">${PLAN && PLAN.rid===r.id ? L("準備ロードマップを見る","Open my trip plan") : L("ここに行く：準備を始める","Go here: plan my trip")}</button><p>${L("行き方・リフト券・道具・持ち物を、順番に案内します","We'll walk you through travel, tickets, gear and packing")}</p></div>
+    <div class="plan-start"><button type="button" class="plan-start-btn" id="detailPlanBtn">${PLAN && PLAN.rid===r.id ? jaEn("準備ロードマップを見る","Open my trip plan") : jaEn("ここに行く：準備を始める","Go here: plan my trip")}</button><p>${jaEn("行き方・リフト券・道具・持ち物を、順番に案内します","We'll walk you through travel, tickets, gear and packing")}</p></div>
     <div class="section-label">${t("prepTitle")}</div>
     <div class="ad-note">${t("adDisclosure")}</div>
     <ol class="prep">
@@ -3114,7 +3114,7 @@ function renderRecommendation(){
         </div>
       </article>
       ${recoMatches(r, fromKm)}
-      <div class="plan-start"><button type="button" class="plan-start-btn" id="planStartBtn">${L("この行き先で準備を始める","Plan my trip here")}</button><p>${L("行き方・リフト券・道具・持ち物を、順番に案内します","We'll walk you through travel, tickets, gear and packing")}</p></div>
+      <div class="plan-start"><button type="button" class="plan-start-btn" id="planStartBtn">${jaEn("この行き先で準備を始める","Plan my trip here")}</button><p>${jaEn("行き方・リフト券・道具・持ち物を、順番に案内します","We'll walk you through travel, tickets, gear and packing")}</p></div>
       ${BUDGET_LIMITS[wiz.budget]!=null && r.liftAdult!=null && r.liftAdult > BUDGET_LIMITS[wiz.budget] ? `<div class="reco-approx-note">${t("overBudgetNote")(r.liftAdult)}</div>` : ""}
       ${wiz.transport===1 && transitOk(r)==="taxi" ? `<div class="reco-approx-note">${t("transitTaxiNote")}</div>` : ""}
       ${wiz.transport===1 && transitOk(r)!==true && transitOk(r)!=="taxi" ? `<div class="reco-approx-note">${t("transitUnknownNote")}</div>` : ""}
@@ -3194,7 +3194,7 @@ const PLAN_KEY = "yukinavi_plan";
 let PLAN = null, planOpen = null;
 try{ PLAN = JSON.parse(localStorage.getItem(PLAN_KEY) || "null"); }catch(e){ PLAN = null; }
 function savePlan(){ try{ PLAN ? localStorage.setItem(PLAN_KEY, JSON.stringify(PLAN)) : localStorage.removeItem(PLAN_KEY); }catch(e){} }
-function L(ja, en){ return state.lang==="ja" ? ja : en; }
+function jaEn(ja, en){ return state.lang==="ja" ? ja : en; }
 function planResort(){ return PLAN ? RESORTS.find(x=>x.id===PLAN.rid) : null; }
 function startPlan(rid){
   const was = PLAN && PLAN.rid;
@@ -3202,11 +3202,11 @@ function startPlan(rid){
   planOpen = null; savePlan();
   closeDetail(); setView("wizard"); renderPlan();
   const r = planResort();
-  showToast(L(`「${r.nameJa}」の準備を始めます`, `Trip prep started: ${r.nameEn}`));
+  showToast(jaEn(`「${r.nameJa}」の準備を始めます`, `Trip prep started: ${r.nameEn}`));
   document.getElementById("planCard").scrollIntoView({behavior:"smooth", block:"start"});
 }
 function planPackItems(r){
-  const base = L(["リフト券・予約の確認画面","ウェア（上下）","グローブ","ゴーグル","ネックウォーマー","ヘルメットか帽子","スキー・スノボ用の靴下","日焼け止め・リップ","着替えとタオル（温泉用）","現金とカード","スマホの充電器"],
+  const base = jaEn(["リフト券・予約の確認画面","ウェア（上下）","グローブ","ゴーグル","ネックウォーマー","ヘルメットか帽子","スキー・スノボ用の靴下","日焼け止め・リップ","着替えとタオル（温泉用）","現金とカード","スマホの充電器"],
                  ["Lift ticket / booking confirmation","Ski jacket and pants","Gloves","Goggles","Neck warmer","Helmet or beanie","Ski / snowboard socks","Sunscreen & lip balm","Change of clothes and a towel (for onsen)","Cash and a card","Phone charger"]);
   packingList(r).forEach(x=>{ if(!base.some(b=>b.includes(x))) base.push(x); });
   return base;
@@ -3214,20 +3214,20 @@ function planPackItems(r){
 function planSteps(r){
   const D = PLAN.done, items = planPackItems(r);
   return [
-    {k:"place", t:L("行き先と日にち","Where and when"), ok:!!PLAN.date},
-    {k:"move", t:L("行き方","Getting there"), ok:!!D.move},
-    {k:"stay", t:L("泊まるところ","Where to stay"), ok:PLAN.trip===0 || !!D.stay},
-    {k:"ticket", t:L("リフト券","Lift ticket"), ok:!!D.ticket},
-    {k:"gear", t:L("道具をそろえる","Get your gear"), ok:!!D.gear},
-    {k:"pack", t:L("前日の持ち物チェック","Night-before checklist"), ok:items.every(x=>PLAN.checks[x])},
+    {k:"place", t:jaEn("行き先と日にち","Where and when"), ok:!!PLAN.date},
+    {k:"move", t:jaEn("行き方","Getting there"), ok:!!D.move},
+    {k:"stay", t:jaEn("泊まるところ","Where to stay"), ok:PLAN.trip===0 || !!D.stay},
+    {k:"ticket", t:jaEn("リフト券","Lift ticket"), ok:!!D.ticket},
+    {k:"gear", t:jaEn("道具をそろえる","Get your gear"), ok:!!D.gear},
+    {k:"pack", t:jaEn("前日の持ち物チェック","Night-before checklist"), ok:items.every(x=>PLAN.checks[x])},
   ];
 }
 function fmtPlanDate(iso){
   const [y,m,d] = iso.split("-").map(Number), dt = new Date(y,m-1,d);
-  const wd = L("日月火水木金土","SMTWTFS".split("").join(""))[dt.getDay()];
+  const wd = jaEn("日月火水木金土","SMTWTFS".split("").join(""))[dt.getDay()];
   const days = Math.round((dt - new Date(todayIso().replace(/-/g,"/"))) / 864e5);
   const when = state.lang==="ja" ? `${m}月${d}日（${wd}）` : dt.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
-  const left = days>0 ? L(`あと${days}日`,`in ${days} day${days>1?"s":""}`) : days===0 ? L("今日","today") : L("過ぎました","passed");
+  const left = days>0 ? jaEn(`あと${days}日`,`in ${days} day${days>1?"s":""}`) : days===0 ? jaEn("今日","today") : jaEn("過ぎました","passed");
   return {when, left, days};
 }
 function renderPlan(){
@@ -3235,61 +3235,61 @@ function renderPlan(){
   if(!box) return;
   const r = planResort();
   if(!PLAN || !r){ box.hidden = true; box.innerHTML = ""; return; }
-  const name = L(r.nameJa, r.nameEn), steps = planSteps(r);
+  const name = jaEn(r.nameJa, r.nameEn), steps = planSteps(r);
   const doneN = steps.filter(x=>x.ok).length, cur = steps.findIndex(x=>!x.ok);
   const openIdx = planOpen ?? cur;
   const dt = PLAN.date ? fmtPlanDate(PLAN.date) : null;
   const placeQuery = encodeURIComponent(name);
   const seg = (key, opts)=>`<div class="plan-seg">${opts.map(([v,l])=>`<button type="button" data-seg="${key}" data-v="${v}" class="${PLAN[key]===v?"sel":""}">${l}</button>`).join("")}</div>`;
-  const doneBtn = (k, label)=>`<button type="button" class="plan-done" data-done="${k}">${PLAN.done[k] ? L("やり直す","Undo") : label}</button>`;
+  const doneBtn = (k, label)=>`<button type="button" class="plan-done" data-done="${k}">${PLAN.done[k] ? jaEn("やり直す","Undo") : label}</button>`;
   const link = (href, label, sec, spon)=>`<a class="cta-btn ${sec?"sec":""}" href="${href}" target="_blank" rel="noopener${spon?" sponsored":""}">${label}</a>`;
-  const transitTxt = r.transit && r.transit.station ? escapeHtml(r.transit.station + ((L(r.transit.howJa, r.transit.howEn||r.transit.howJa)) ? " → " + L(r.transit.howJa, r.transit.howEn||r.transit.howJa) : "")) : "";
+  const transitTxt = r.transit && r.transit.station ? escapeHtml(r.transit.station + ((jaEn(r.transit.howJa, r.transit.howEn||r.transit.howJa)) ? " → " + jaEn(r.transit.howJa, r.transit.howEn||r.transit.howJa) : "")) : "";
   const body = {
-    place: `<p>${L("行き先","Resort")}：<b>${name}</b>（${L(r.prefJa,r.prefEn)}）</p>
-      <label for="planDate" style="font-weight:700;font-size:13.5px">${L("行く日","Date")}</label>
+    place: `<p>${jaEn("行き先","Resort")}：<b>${name}</b>（${jaEn(r.prefJa,r.prefEn)}）</p>
+      <label for="planDate" style="font-weight:700;font-size:13.5px">${jaEn("行く日","Date")}</label>
       <input class="plan-date-in" id="planDate" type="date" min="${todayIso()}" value="${PLAN.date||""}">
-      ${PLAN.date && r.openDate && PLAN.date < r.openDate ? `<div class="plan-note">${L(`この日はまだオープン前の予定です（オープン予定 ${Number(r.openDate.slice(5,7))}月${Number(r.openDate.slice(8))}日）。日にちを変えるか、行き先を選び直してください。`,`The resort is not scheduled to open yet on this date (opening ${r.openDate}). Pick another date or resort.`)}</div>` : ""}
-      ${IS_NATIVE && PLAN.date ? `<p style="font-size:13px;color:var(--text-muted)">${L("前の日の夜7時に、持ち物チェックのお知らせが届きます。","We'll remind you to check your bag at 7pm the night before.")}</p>` : ""}
-      <div class="plan-links"><button type="button" class="cta-btn sec" data-act="detail">${L("スキー場の詳しい情報","Resort details")}</button><button type="button" class="cta-btn sec" data-act="change">${L("行き先を選び直す","Choose another resort")}</button></div>`,
-    move: `${seg("transport", [[0,L("車で","By car")],[1,L("電車・バスで","Train / bus")]])}
+      ${PLAN.date && r.openDate && PLAN.date < r.openDate ? `<div class="plan-note">${jaEn(`この日はまだオープン前の予定です（オープン予定 ${Number(r.openDate.slice(5,7))}月${Number(r.openDate.slice(8))}日）。日にちを変えるか、行き先を選び直してください。`,`The resort is not scheduled to open yet on this date (opening ${r.openDate}). Pick another date or resort.`)}</div>` : ""}
+      ${IS_NATIVE && PLAN.date ? `<p style="font-size:13px;color:var(--text-muted)">${jaEn("前の日の夜7時に、持ち物チェックのお知らせが届きます。","We'll remind you to check your bag at 7pm the night before.")}</p>` : ""}
+      <div class="plan-links"><button type="button" class="cta-btn sec" data-act="detail">${jaEn("スキー場の詳しい情報","Resort details")}</button><button type="button" class="cta-btn sec" data-act="change">${jaEn("行き先を選び直す","Choose another resort")}</button></div>`,
+    move: `${seg("transport", [[0,jaEn("車で","By car")],[1,jaEn("電車・バスで","Train / bus")]])}
       ${PLAN.transport===0
-        ? `<div class="plan-note">${L("雪道は、スタッドレスタイヤかチェーンがないと走れません。ふだんの車がノーマルタイヤなら、スタッドレス付きのレンタカーが安心です。","Snowy roads require winter tires or chains. If your car has regular tires, rent one with winter tires.")}</div>
+        ? `<div class="plan-note">${jaEn("雪道は、スタッドレスタイヤかチェーンがないと走れません。ふだんの車がノーマルタイヤなら、スタッドレス付きのレンタカーが安心です。","Snowy roads require winter tires or chains. If your car has regular tires, rent one with winter tires.")}</div>
            <div class="plan-links">${link(`https://www.google.com/maps/dir/?api=1&destination=${placeQuery}&travelmode=driving`, t("prepByCar"))}${link(rakutenAff("https://travel.rakuten.co.jp/cars/"), t("prepCar"), true, true)}</div>`
         : `${transitTxt ? `<p>${transitTxt}</p>` : ""}${transitOk(r)===false ? `<div class="plan-note">${t("prepCarOnly")}</div>` : ""}
            <div class="plan-links">${link(`https://www.google.com/maps/dir/?api=1&destination=${placeQuery}&travelmode=transit`, t("prepByTrain"))}${link(busUrl(r), t("prepBus"), true, true)}</div>`}
-      ${doneBtn("move", L("行き方を決めた","Done: I know how I'm going"))}`,
-    stay: `${seg("trip", [[0,L("日帰り","Day trip")],[1,L("泊まり","Overnight")]])}
-      ${PLAN.trip===0 ? `<p>${L("日帰りなので、宿の予約はいりません。","It's a day trip, so no booking needed.")}</p>`
-        : `<p>${t("lodgingDesc")}</p><div class="plan-links">${link(stayUrl(r), t("lodgingBtn"), false, true)}</div>${doneBtn("stay", L("宿を予約した","Done: I booked a place"))}`}`,
+      ${doneBtn("move", jaEn("行き方を決めた","Done: I know how I'm going"))}`,
+    stay: `${seg("trip", [[0,jaEn("日帰り","Day trip")],[1,jaEn("泊まり","Overnight")]])}
+      ${PLAN.trip===0 ? `<p>${jaEn("日帰りなので、宿の予約はいりません。","It's a day trip, so no booking needed.")}</p>`
+        : `<p>${t("lodgingDesc")}</p><div class="plan-links">${link(stayUrl(r), t("lodgingBtn"), false, true)}</div>${doneBtn("stay", jaEn("宿を予約した","Done: I booked a place"))}`}`,
     ticket: `<p>${r.liftAdult!=null ? `${t("adultDayLabel")} <b>${yen(r.liftAdult)}</b>` : t("priceUnknown")}</p>
-      ${dealsForResort(r).length ? `<div class="plan-note">${L(`このスキー場で使えるお得情報が${dealsForResort(r).length}件あります。`,`${dealsForResort(r).length} deal(s) for this resort.`)}</div>` : ""}
-      <div class="plan-links">${r.ticket && r.ticket.onlineUrl ? link(safeUrl(r.ticket.onlineUrl), t("prepBuyOnline")) : r.officialUrl ? link(safeUrl(r.officialUrl), t("prepTicketOfficial")) : ""}${dealsForResort(r).length ? `<button type="button" class="cta-btn sec" data-act="deals">${L("お得情報を見る","See deals")}</button>` : ""}</div>
-      <p style="font-size:13px;color:var(--text-muted)">${L("ネットで買わなくても、当日スキー場の窓口で買えます。","You can also buy it at the resort on the day.")}</p>
-      ${doneBtn("ticket", L("リフト券はOK","Done: ticket sorted"))}`,
-    gear: `${seg("gear", [["rent",L("レンタルする","Rent")],["own",L("自分のを使う","Bring my own")]])}
+      ${dealsForResort(r).length ? `<div class="plan-note">${jaEn(`このスキー場で使えるお得情報が${dealsForResort(r).length}件あります。`,`${dealsForResort(r).length} deal(s) for this resort.`)}</div>` : ""}
+      <div class="plan-links">${r.ticket && r.ticket.onlineUrl ? link(safeUrl(r.ticket.onlineUrl), t("prepBuyOnline")) : r.officialUrl ? link(safeUrl(r.officialUrl), t("prepTicketOfficial")) : ""}${dealsForResort(r).length ? `<button type="button" class="cta-btn sec" data-act="deals">${jaEn("お得情報を見る","See deals")}</button>` : ""}</div>
+      <p style="font-size:13px;color:var(--text-muted)">${jaEn("ネットで買わなくても、当日スキー場の窓口で買えます。","You can also buy it at the resort on the day.")}</p>
+      ${doneBtn("ticket", jaEn("リフト券はOK","Done: ticket sorted"))}`,
+    gear: `${seg("gear", [["rent",jaEn("レンタルする","Rent")],["own",jaEn("自分のを使う","Bring my own")]])}
       ${PLAN.gear==="rent"
         ? `<p>${t("prepRentalLine")(r.rental ? r.rental.available : null, r.school ? r.school.available : null, r.school ? r.school.english : null)}</p>
-           <div class="plan-note">${L("インナー・靴下・手袋・ゴーグル・ネックウォーマーは、レンタルにないことが多いので自分で用意します。","Base layers, socks, gloves, goggles and a neck warmer usually aren't for rent, so bring your own.")}</div>
-           <div class="plan-links">${r.rental && r.rental.reserveUrl ? link(safeUrl(r.rental.reserveUrl), t("prepRentalBtn")) : ""}<button type="button" class="cta-btn sec" data-act="gearBase">${L("自分で用意するものを見る","See what to bring")}</button></div>`
-        : `<div class="plan-links"><button type="button" class="cta-btn" data-act="gear">${L("レベルに合う道具を見る","Gear for your level")}</button></div>`}
-      ${doneBtn("gear", L("道具はそろった","Done: gear ready"))}`,
+           <div class="plan-note">${jaEn("インナー・靴下・手袋・ゴーグル・ネックウォーマーは、レンタルにないことが多いので自分で用意します。","Base layers, socks, gloves, goggles and a neck warmer usually aren't for rent, so bring your own.")}</div>
+           <div class="plan-links">${r.rental && r.rental.reserveUrl ? link(safeUrl(r.rental.reserveUrl), t("prepRentalBtn")) : ""}<button type="button" class="cta-btn sec" data-act="gearBase">${jaEn("自分で用意するものを見る","See what to bring")}</button></div>`
+        : `<div class="plan-links"><button type="button" class="cta-btn" data-act="gear">${jaEn("レベルに合う道具を見る","Gear for your level")}</button></div>`}
+      ${doneBtn("gear", jaEn("道具はそろった","Done: gear ready"))}`,
     pack: `<ul class="plan-checks">${planPackItems(r).map(x=>`<li><label><input type="checkbox" data-check="${escapeHtml(x)}" ${PLAN.checks[x]?"checked":""}><span>${escapeHtml(x)}</span></label></li>`).join("")}</ul>`,
   };
   const sum = {
-    place: dt ? `${dt.when}・${dt.left}` : L("日にちを決めましょう","Pick a date"),
-    move: PLAN.transport===0 ? L("車で行く","By car") : L("電車・バスで行く","By train / bus"),
-    stay: PLAN.trip===0 ? L("日帰りなので不要","Day trip — not needed") : (PLAN.done.stay ? L("予約済み","Booked") : L("宿を予約する","Book a place")),
+    place: dt ? `${dt.when}・${dt.left}` : jaEn("日にちを決めましょう","Pick a date"),
+    move: PLAN.transport===0 ? jaEn("車で行く","By car") : jaEn("電車・バスで行く","By train / bus"),
+    stay: PLAN.trip===0 ? jaEn("日帰りなので不要","Day trip — not needed") : (PLAN.done.stay ? jaEn("予約済み","Booked") : jaEn("宿を予約する","Book a place")),
     ticket: r.liftAdult!=null ? `${t("adultDayLabel")} ${yen(r.liftAdult)}` : "",
-    gear: PLAN.gear==="rent" ? L("レンタルする","Renting") : L("自分のを使う","Own gear"),
+    gear: PLAN.gear==="rent" ? jaEn("レンタルする","Renting") : jaEn("自分のを使う","Own gear"),
     pack: `${planPackItems(r).filter(x=>PLAN.checks[x]).length} / ${planPackItems(r).length}`,
   };
   box.hidden = false;
   box.innerHTML = `<section class="plan" aria-labelledby="planName">
-    <div class="plan-head"><div><div class="plan-eyebrow">${L("準備ロードマップ","Your trip plan")}</div><h2 id="planName">${name}</h2>
-      <div class="plan-date">${dt ? `<b>${dt.when}</b>　${dt.left}` : L("日にちはまだ決まっていません","No date yet")}</div></div>
-      <button type="button" class="plan-quit" data-act="quit">${L("やめる","End")}</button></div>
+    <div class="plan-head"><div><div class="plan-eyebrow">${jaEn("準備ロードマップ","Your trip plan")}</div><h2 id="planName">${name}</h2>
+      <div class="plan-date">${dt ? `<b>${dt.when}</b>　${dt.left}` : jaEn("日にちはまだ決まっていません","No date yet")}</div></div>
+      <button type="button" class="plan-quit" data-act="quit">${jaEn("やめる","End")}</button></div>
     <div class="wiz-steps" aria-hidden="true">${steps.map(x=>`<i class="${x.ok?"on":""}"></i>`).join("")}</div>
-    <div class="plan-count"><span>${L(`${doneN} / ${steps.length} 完了`,`${doneN} of ${steps.length} done`)}</span><b>${cur<0 ? L("準備はすべて完了です。いってらっしゃい！","All set. Have a great trip!") : L(`次は「${steps[cur].t}」`,`Next: ${steps[cur].t}`)}</b></div>
+    <div class="plan-count"><span>${jaEn(`${doneN} / ${steps.length} 完了`,`${doneN} of ${steps.length} done`)}</span><b>${cur<0 ? jaEn("準備はすべて完了です。いってらっしゃい！","All set. Have a great trip!") : jaEn(`次は「${steps[cur].t}」`,`Next: ${steps[cur].t}`)}</b></div>
     <ol class="plan-steps">${steps.map((x,i)=>`<li class="plan-step ${x.ok?"done":""} ${i===cur?"cur":""} ${i===openIdx?"open":""}">
       <button type="button" class="plan-sh" data-open="${i}" aria-expanded="${i===openIdx}"><span class="plan-n">${x.ok?"✓":i+1}</span><span class="plan-st"><b>${x.t}</b><span>${sum[x.k]}</span></span><span class="plan-chev">${icon("chevron",16)}</span></button>
       ${i===openIdx ? `<div class="plan-body">${body[x.k]}</div>` : ""}</li>`).join("")}</ol>
@@ -3307,7 +3307,7 @@ function bindPlan(){
     if(a==="deals") openDealsFor(r);
     if(a==="gear" || a==="gearBase"){ gearState.level = a==="gearBase" ? "base" : (wiz.level==null ? 0 : terrIdx()); setView("gear"); }
     if(a==="change" || a==="quit"){
-      if(a==="quit" && !confirm(L("準備ロードマップをやめますか？チェックした内容は消えます。","End this trip plan? Your checks will be cleared."))) return;
+      if(a==="quit" && !confirm(jaEn("準備ロードマップをやめますか？チェックした内容は消えます。","End this trip plan? Your checks will be cleared."))) return;
       PLAN = null; planOpen = null; savePlan(); renderPlan(); if(IS_NATIVE) scheduleOpeningAlerts(null);
       if(a==="change"){ resetWizard(); document.getElementById("wizardQuiz").scrollIntoView({behavior:"smooth"}); }
     }
